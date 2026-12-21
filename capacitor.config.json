@@ -1,0 +1,14 @@
+{
+  "appId": "edu.lakemichigancollege.toddcenter",
+  "appName": "LMC Todd Center",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#22303E"
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "native",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}
