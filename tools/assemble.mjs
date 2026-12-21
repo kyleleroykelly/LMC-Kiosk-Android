@@ -1,8 +1,8 @@
 // Builds the app's web content in www/ from a checkout of the kiosk repository.
 //   KIOSK_DIR   where the kiosk is checked out (default: ../todd-center-kiosk)
 //   APP_VERSION shown in the kiosk footer as "app <version>" (default: local)
-// The kiosk's own files are copied as they are. The app layer (the kiosk's app/ folder)
-// switches itself on inside the app. Large videos for the board's start screen are left out.
+// Copy the common kiosk pages and data, then install this repository's app-only layer.
+// That layer switches itself on inside the app. Board videos are left out.
 import fs from "node:fs";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
@@ -14,11 +14,11 @@ const fail = msg => { console.error("assemble: " + msg); process.exit(1); };
 
 if (!fs.existsSync(path.join(kiosk, "index.html"))) fail(`no kiosk found at ${kiosk} (set KIOSK_DIR)`);
 const index = fs.readFileSync(path.join(kiosk, "index.html"), "utf8");
-if (!index.includes("window.IN_APP") || !fs.existsSync(path.join(kiosk, "app", "app.js")))
-  fail("this kiosk version has no app support (window.IN_APP and app/app.js). Build from a kiosk branch that has it.");
+if (!index.includes("window.IN_APP") || !index.includes('app/app.js') || !index.includes('app/app-early.js'))
+  fail("this kiosk version has no app-loading hooks. Build from an app-compatible kiosk revision.");
 
 // Not needed in the app: repository files, source material, and the start screen videos.
-const SKIP = new Set([".git", ".github", "docs", "video", "scripts", "README.md", "CHANGELOG.md", ".gitignore", ".gitattributes"]);
+const SKIP = new Set([".git", ".github", "docs", "video", "scripts", "README.md", "CHANGELOG.md", ".gitignore", ".gitattributes", "app"]);
 const skipFile = rel => /^media\/.*\.(mp4|webm|mov)$/i.test(rel) || /\.slides\.txt$/.test(rel);
 
 fs.rmSync(www, {recursive: true, force: true});
@@ -35,6 +35,14 @@ function copy(dir, rel = ""){
   }
 }
 copy(kiosk);
+
+// All app behavior is owned here, not in the kiosk checkout. Keep the original
+// conditional loading paths in index.html; the board never requests these files.
+const app = path.join(www, "app");
+fs.mkdirSync(app, {recursive: true});
+for (const name of ["app.css", "app.js", "app-data.js", "app-early.js"]){
+  fs.copyFileSync(path.join(root, "app-web", name), path.join(app, name));
+}
 
 // Capacitor's page-side library, so app/app.js can reach the Back button and system bars.
 fs.copyFileSync(path.join(root, "node_modules/@capacitor/core/dist/capacitor.js"), path.join(www, "app/capacitor.js"));

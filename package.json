@@ -2,7 +2,7 @@
   "name": "lmc-kiosk-android",
   "private": true,
   "version": "0.1.0",
-  "description": "Android app for the Todd Center kiosk (Lake Michigan College)",
+  "description": "Campus directions and information app for Lake Michigan College",
   "scripts": {
     "assemble": "node tools/assemble.mjs",
     "sync": "npm run assemble && npx cap sync android",
