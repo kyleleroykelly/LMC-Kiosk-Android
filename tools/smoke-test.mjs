@@ -47,25 +47,29 @@ async function open(opts, inApp){
   await ctx.route(/github\.io\//, r => r.abort());
   if (inApp) await ctx.addInitScript(() => { window.Capacitor = {isNativePlatform: () => true, getPlatform: () => "android"}; });
   const page = await ctx.newPage();
-  const errors = [];
+  const errors = [], requested = [];
+  page.on("request", r => requested.push(new URL(r.url()).pathname));
   page.on("pageerror", e => errors.push(String(e)));
   page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   await page.goto(url);
-  return {ctx, page, errors};
+  return {ctx, page, errors, requested};
 }
 const shot = async (page, name) => { if (takeShots) await page.screenshot({path: path.join(shots, name + ".png")}); };
 
 for (const size of SIZES){
-  const {ctx, page, errors} = await open(size, true);
+  const {ctx, page, errors, requested} = await open(size, true);
   const tag = s => `[${size.name}] ${s}`;
   await page.waitForSelector(".tile");
   check(await page.$eval("html", h => h.classList.contains("in-app")), tag("not in app mode"));
   check(!(await page.isVisible("#attract")), tag("start screen showing"));
   check(!(await page.isVisible("#welcome")), tag("Welcome screen button showing"));
   await shot(page, size.name + "-1-home");
+  check(requested.some(p => p.endsWith("/events-all.json")), tag("didn't read the all-campus events (events-all.json)"));
 
   await page.click('[data-go="people"]');
   await page.waitForSelector("#list .row");
+  check(!(await page.isVisible("#scope")), tag("Todd Center / All of LMC switch showing"));
+  check(await page.$eval("#list", l => !!l.querySelector(".grouphead")), tag("people list isn't all of LMC"));
   await shot(page, size.name + "-2-people");
   await page.click("#list .row");
   await page.waitForSelector("#detail .appdir");
@@ -95,6 +99,7 @@ for (const size of SIZES){
   await page.click('[data-go="people"]');
   await page.click("#list-search");
   await page.waitForSelector("#appq");
+  check(!(await page.isVisible("#sscope")), tag("search switch showing"));
   check(!(await page.isVisible("#kbd")), tag("on-screen keyboard showing"));
   await page.fill("#appq", "kel");
   await page.waitForSelector("#results .row").catch(() => failures.push(tag("search found nothing for 'kel'")));
