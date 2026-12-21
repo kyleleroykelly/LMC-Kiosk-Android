@@ -31,7 +31,7 @@ Each build first opens every main screen at phone and tablet sizes and checks th
 
 ## Campus-wide app navigation
 
-- The home banner is **LMC - Directions and Information**. No building is selected at launch.
+- The launcher name is **LMC Directions** and the home banner is **LMC - Directions and Information**. No building is selected at launch. The app ID and signing key are unchanged so this installs over previous test builds.
 - **Campus & building maps** opens the Benton Harbor campus overview or any available building floor plan. **Buildings & campuses** includes other LMC locations, even without plans.
 - People, offices and search cover LMC without prioritizing Todd Center. Restrooms and elevators remain searchable where recorded.
 - Directions use the selected building entrance and the device's actual location when permitted. With no location, Google Maps chooses the travel mode. A Todd Center floor-plan star labels the main lobby, not the user's location.
