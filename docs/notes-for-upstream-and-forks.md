@@ -4,15 +4,15 @@ This repository builds the Android app for the LMC kiosk. The app is the kiosk w
 
 ## How the two repositories fit together
 
-- **The kiosk repository** holds every screen. Its `app/` folder holds the app's changes (phone and tablet layouts, directions, all-campus events, search across all of LMC). These load only inside the app, so the Clevertouch board is unaffected. See the kiosk's `app/README.md` and `docs/notes-for-upstream-and-forks.md`.
-- **This repository** holds the Capacitor Android project, `tools/assemble.mjs` (copies the kiosk into `www/`), `tools/smoke-test.mjs` (opens every main screen at phone and tablet sizes and checks the board is unchanged) and the GitHub Actions build that posts the APK to Releases.
+- **The kiosk repository** holds the shared HTML, styles, maps, data and native-app loading hooks. The legacy `app/` source is no longer used by this Android build. Keep common directory/calendar/map fixes there; leave app-only behavior here.
+- **This repository** owns the Android-only web layer (`app-web/`), the Capacitor Android project, `tools/assemble.mjs` (copies the kiosk into `www/`), `tools/smoke-test.mjs` (opens every main screen at phone and tablet sizes and checks the board is unchanged) and the GitHub Actions build that posts the APK to Releases.
 
 ## Building from another copy of the kiosk (for example jmbenak-lmc)
 
 1. In `.github/workflows/android-apk.yml`, change `repository: kyleleroykelly/todd-center-kiosk` to the other copy. The default kiosk refs (`kyle_dev` for Android `dev`, a pinned app-compatible kiosk commit for Android `main`) are in the `KIOSK_REF` line. Replace the pin with a tested commit from your chosen kiosk repository. A manual run can name any compatible branch or commit.
-2. That copy must include the app layer (kiosk v2.20.0 or later: `app/` and the `window.IN_APP` lines in `index.html`). Without it, the build stops with a message saying so.
+2. That copy must include compatible app-loading hooks (kiosk v2.20.0 or later: the `window.IN_APP` blocks in `index.html`); this build provides the app files itself. Without the hooks, the build stops with a message saying so.
 3. For all-campus events, that copy's calendar Actions must also write `events-all.json` and `upcoming-all.json` (kiosk v2.21.0). Without them, the app falls back to Todd Center events.
-4. The live data addresses the app reads are in the kiosk's `app/app-data.js` (`APP_DATA_SITES`), not here.
+4. The live data addresses the app reads are in this repository's `app-web/app-data.js` (`APP_DATA_SITES`).
 
 ## Things to change in a fork that should be a separate app
 

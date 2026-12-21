@@ -41,10 +41,26 @@ const SIZES = [
   {name: "tablet-upright", viewport: {width: 800, height: 1280}, isMobile: true, hasTouch: true}
 ];
 
-async function open(opts, inApp){
-  const ctx = await browser.newContext({...opts, deviceScaleFactor: 1, geolocation: GEO, permissions: ["geolocation"]});
+async function open(opts, inApp, position = GEO){
+  const ctx = await browser.newContext({...opts, deviceScaleFactor: 1, ...(position ? {geolocation: position, permissions: ["geolocation"]} : {})});
+  if (!position) await ctx.addInitScript(() => {
+    // Simulate a user who denies permission. No route should assume a campus.
+    navigator.geolocation.watchPosition = (_ok, fail) => { setTimeout(() => fail({code:1}), 0); return 1; };
+    navigator.geolocation.clearWatch = () => {};
+  });
   // Live data would come from the internet; the test uses the copies in www/.
   await ctx.route(/github\.io\//, r => r.abort());
+  // Deterministic fixture mirrors the program finder's actual markup (including
+  // its kiosk-oriented QR and CTA), while keeping the smoke test offline.
+  const programs = "https://jmbenak71.github.io/lmc-programs/";
+  await ctx.route(programs + "**", r => {
+    const u = new URL(r.request().url());
+    if (u.pathname.endsWith("/programs/sample.html")) return r.fulfill({contentType:"text/html", body:
+      `<!doctype html><html><head><title>Sample program</title></head><body><h1>Sample program</h1><a class="cta" href="https://www.lakemichigancollege.edu/form/contact-an-advisor">Contact an advisor</a><div class="apply"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Crect width='40' height='40' fill='black'/%3E%3C/svg%3E" alt="QR code to the program page"><div><p>Scan the code to take this page with you, then start your application with LMC Admissions.</p><a class="cta" href="https://www.lakemichigancollege.edu/admissions">Start application</a></div></div><a href="https://lakemichigancollege26-27.catalog.prod.coursedog.com/courses/CIS118" target="_blank">View in the LMC catalog</a><a href="mailto:admissions@lakemichigancollege.edu">Email admissions</a><a class="pdf" href="../pdf/sample.pdf">Download PDF</a></body></html>`});
+    if (u.pathname.endsWith("/pdf/sample.pdf")) return r.fulfill({status:204});
+    return r.fulfill({contentType:"text/html", body:'<!doctype html><html><head><title>Programs</title></head><body><h1>Programs</h1><input id="site-q"><a href="programs/sample.html">Sample program</a></body></html>'});
+  });
+  await ctx.route("https://www.lakemichigancollege.edu/admissions", r => r.fulfill({status:204}));
   if (inApp) await ctx.addInitScript(() => { window.Capacitor = {isNativePlatform: () => true, getPlatform: () => "android"}; });
   const page = await ctx.newPage();
   const errors = [], requested = [];
@@ -63,6 +79,9 @@ for (const size of SIZES){
   check(await page.$eval("html", h => h.classList.contains("in-app")), tag("not in app mode"));
   check(!(await page.isVisible("#attract")), tag("start screen showing"));
   check(!(await page.isVisible("#welcome")), tag("Welcome screen button showing"));
+  check(await page.locator("header h1").textContent() === "LMC - Directions and Information", tag("not campus-neutral header"));
+  check(await page.locator("#v-home .quick button").count() === 1 && (await page.locator("#v-home .quick").textContent()).includes("Campus & building maps"), tag("Todd Center shortcuts still showing"));
+  check(await page.evaluate(() => score({name:"Test Name", bkey:"todd", campus:BH}, "name") === score({name:"Test Name", bkey:"southhaven", campus:"South Haven Campus"}, "name")), tag("Todd Center search preference persists"));
   await shot(page, size.name + "-1-home");
   check(requested.some(p => p.endsWith("/events-all.json")), tag("didn't read the all-campus events (events-all.json)"));
 
@@ -73,27 +92,49 @@ for (const size of SIZES){
   await shot(page, size.name + "-2-people");
   await page.click("#list .row");
   await page.waitForSelector("#detail .appdir");
-  await page.waitForFunction(() => /away|You're at/.test(document.querySelector(".appdir-dist")?.textContent || ""), null, {timeout: 10000})
+  await page.waitForFunction(() => /away|You're near/.test(document.querySelector(".appdir-dist")?.textContent || ""), null, {timeout: 10000})
     .catch(() => failures.push(tag("no distance on the Getting there card")));
   const href = await page.getAttribute(".appdir-go", "href");
   check(/google\.com\/maps\/dir\/\?api=1&destination=[\d.-]+,[\d.-]+&travelmode=walking/.test(href || ""), tag("bad directions link " + href));
   await shot(page, size.name + "-3-person");
 
   await page.click("#home");
-  await page.click('[data-go="campus"]');
+  await page.click('[data-go="offices"]');
   await page.waitForSelector("#list .row");
-  await page.click("#list .row.away");
+  check(await page.locator("#list").textContent().then(s => /Todd Center/.test(s) && /Main Bldg|Hanson Tech/.test(s)), tag("offices not across LMC"));
+  await shot(page, size.name + "-4-offices");
+
+  await page.click("#home");
+  await page.click('[data-go="campus"]');
+  await page.waitForSelector('[data-choice="niles"]');
+  check(await page.locator('[data-choice="southhaven"]').count() === 1, tag("campus directory missing South Haven"));
+  await shot(page, size.name + "-4-buildings");
+  await page.click('[data-choice="niles"]');
   await page.waitForSelector("#detail .appdir");
-  await page.waitForTimeout(300);
-  await shot(page, size.name + "-4-elsewhere");
+  check((await page.locator("#detail .plate").textContent()).includes("Bertrand Innovation Center"), tag("wrong building destination"));
+  check(/travelmode=driving/.test(await page.getAttribute(".appdir-go","href") || ""), tag("far-away directions should drive"));
 
   await page.click("#home");
   await page.click('[data-go="map"]');
-  await page.waitForSelector('[data-bk="campus"]');
-  await page.click('[data-bk="campus"]');
+  await page.waitForSelector('[data-choice="campus"]');
+  check(await page.locator('[data-choice="main"]').count() === 1 && await page.locator('[data-choice="southhaven"]').count() === 1, tag("building map selection missing"));
+  await shot(page, size.name + "-5-map-picker");
+  await page.click('[data-choice="campus"]');
   await page.waitForSelector(".pin.me", {timeout: 10000}).catch(() => failures.push(tag("no location dot on the campus map")));
   check(!(await page.$(".mapcard .pin.yah")), tag("kiosk star still on the campus map"));
   await shot(page, size.name + "-5-campus-map");
+  await page.click("#back");
+  await page.click('[data-choice="main"]');
+  check(!(await page.locator("#detail").textContent()).includes("north of the Todd Center"), tag("directions still start at Todd"));
+  check(await page.locator(".ft[data-floor]").count() === 3, tag("Main Building floor tabs not available"));
+  await page.click('.ft[data-floor="2"]');
+  check((await page.locator('.ft[data-floor="2"]').getAttribute("aria-pressed")) === "true", tag("couldn't select a building floor"));
+  await shot(page, size.name + "-5-building-map");
+
+  // A person with no recorded building must not be sent to the Todd Center.
+  await page.evaluate(() => go({view:"detail", item:{kind:"person",name:"Unlisted location test"}}));
+  check((await page.locator("#detail .plate").textContent()).includes("Location not listed"), tag("unlisted location was assigned a building"));
+  check(await page.locator("#detail .appdir").count() === 0, tag("unlisted location got directions"));
 
   await page.click("#home");
   await page.click('[data-go="people"]');
@@ -111,7 +152,38 @@ for (const size of SIZES){
   await page.waitForSelector(".calgrid");
   await shot(page, size.name + "-7-calendar");
 
+  await page.click("#home");
+  await page.click('[data-go="programs"]');
+  const programs = page.frameLocator("#prog-frame");
+  await programs.getByRole("link", {name:"Sample program"}).click();
+  await programs.getByRole("heading", {name:"Sample program"}).waitFor();
+  check(await programs.getByAltText("QR code to the program page").count() === 0, tag("program QR still rendered"));
+  check(await programs.getByRole("link", {name:"Open program page in browser"}).isVisible(), tag("program browser action missing"));
+  check(await programs.getByRole("link", {name:"Contact an advisor"}).isVisible(), tag("advisor action hidden"));
+  check(await programs.getByRole("link", {name:"Download PDF"}).isVisible(), tag("PDF action hidden"));
+  check(await programs.getByRole("link", {name:"View in the LMC catalog"}).isVisible(), tag("catalog action hidden"));
+  await shot(page, size.name + "-8-program");
+  const external = page.waitForRequest(r => r.url() === "https://www.lakemichigancollege.edu/admissions");
+  await programs.getByRole("link", {name:"Start application"}).click({noWaitAfter:true});
+  check((await external).frame() === page.mainFrame(), tag("Admissions not handed off from the top frame"));
+
   for (const e of errors) failures.push(tag("page error: " + e));
+  await ctx.close();
+}
+
+// No GPS permission: keep the map chooser and destination link usable and
+// don't select a building, a current-position pin or a mode of travel.
+{
+  const {ctx, page, errors} = await open(SIZES[0], true, null);
+  await page.click('[data-go="map"]');
+  await page.click('[data-choice="campus"]');
+  check(await page.locator(".pin.yah,.pin.me").count() === 0, "[no GPS] invented a position");
+  await page.click("#back");
+  await page.click('[data-choice="hanson"]');
+  await page.waitForFunction(() => document.querySelector(".appdir-dist")?.textContent.includes("Location is off"));
+  check(!(await page.locator(".appdir-go").getAttribute("href")).includes("travelmode="), "[no GPS] assumed mode of travel");
+  check(!(await page.locator("#detail .plate").textContent()).includes("Todd Center"), "[no GPS] Hanson plan assumes Todd");
+  for (const e of errors) failures.push("[no GPS] page error: " + e);
   await ctx.close();
 }
 
@@ -128,12 +200,21 @@ for (const size of SIZES){
   await shot(page, "board-1-start");
   await page.click("#a-start", {force: true});   // it pulses, so it is never "stable"
   await page.waitForTimeout(700);                // the board ignores touches just after the start screen closes
+  check((await page.locator("header h1").textContent()) === "Todd Center", "[board] header changed");
+  check(await page.locator("#v-home .quick button").count() === 3, "[board] quick buttons changed");
   await page.click('[data-go="people"]');
   await page.waitForSelector("#list .row");
   await page.click("#list .row");
   await page.waitForSelector("#detail .plate");
   check(!(await page.$(".appdir")), "[board] app card on the board");
   await shot(page, "board-2-person");
+  await page.click("#home");
+  await page.click('[data-go="programs"]');
+  const programs = page.frameLocator("#prog-frame");
+  await programs.getByRole("link", {name:"Sample program"}).click();
+  await programs.getByRole("heading", {name:"Sample program"}).waitFor();
+  check(await programs.getByAltText("QR code to the program page").isVisible(), "[board] program QR removed");
+  check(!(await programs.locator('a[href="https://www.lakemichigancollege.edu/admissions"]').isVisible()), "[board] kiosk-only hidden application link now visible");
   for (const e of errors) failures.push("[board] page error: " + e);
   await ctx.close();
 }

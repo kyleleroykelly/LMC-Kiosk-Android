@@ -1,8 +1,8 @@
 # LMC Kiosk Android
 
-The Android app for the Todd Center kiosk at Lake Michigan College: the kiosk's directory, maps and events on phones and tablets, with walking directions from wherever you are.
+The Android campus directions and information app for Lake Michigan College: the directory, maps, programs and events on phones and tablets, with directions from wherever you are.
 
-The app is the kiosk itself. This repository holds only the Android shell around it and the build. The screens, and the app's changes to them, live in the kiosk repository ([kyleleroykelly/todd-center-kiosk](https://github.com/kyleleroykelly/todd-center-kiosk), its `app/` folder). The app layer turns itself on only inside the app, so the board and web browsers never see it.
+The app shares base screens, directory, map and event data with [kyleleroykelly/todd-center-kiosk](https://github.com/kyleleroykelly/todd-center-kiosk). **Android-specific screens and behavior live here in `app-web/`**; assembly installs them into the kiosk's conditional `app/` loading paths. The board and web browsers never load them. Make app-only changes in this repository, not the kiosk repository.
 
 **Forking, or building from another copy of the kiosk (such as jmbenak-lmc's)?** Read [docs/notes-for-upstream-and-forks.md](docs/notes-for-upstream-and-forks.md) first.
 
@@ -22,11 +22,22 @@ Each build first opens every main screen at phone and tablet sizes and checks th
 | File | What it is |
 |---|---|
 | `.github/workflows/android-apk.yml` | The build: kiosk checkout, screen check, APK, Releases page |
-| `tools/assemble.mjs` | Copies the kiosk into `www/`, leaving out the board's start-screen videos and repository files |
+| `tools/assemble.mjs` | Copies shared kiosk content and installs this repo's app-web overlay into `www/app/` |
+| `app-web/` | Android-only layouts, navigation, program links, live data and location settings |
 | `tools/smoke-test.mjs` | The screen check |
 | `capacitor.config.json` | App name and app ID (`edu.lakemichigancollege.toddcenter`). The ID is a placeholder until the first Play Store upload, after which it can never change |
 | `android/` | The Android project (Capacitor). The launcher icon comes from the kiosk's `icons/icon-512.png`; the native launch introduction uses the supplied One LMC campaign artwork |
 | `android/keystores/debug.p12` | A test-only signing key (password `android`), committed so every build installs over the last. Never use it for the Play Store |
+
+## Campus-wide app navigation
+
+- The home banner is **LMC - Directions and Information**. No building is selected at launch.
+- **Campus & building maps** opens the Benton Harbor campus overview or any available building floor plan. **Buildings & campuses** includes other LMC locations, even without plans.
+- People, offices and search cover LMC without prioritizing Todd Center. Restrooms and elevators remain searchable where recorded.
+- Directions use the selected building entrance and the device's actual location when permitted. With no location, Google Maps chooses the travel mode. A Todd Center floor-plan star labels the main lobby, not the user's location.
+- Programs stay embedded; QR prompts are replaced with direct program-page links. Application, advisor, catalog, PDF, phone and email actions work on the device.
+
+See [app-web/README.md](app-web/README.md) for the shared-code contract.
 
 ## Android launch introduction
 
