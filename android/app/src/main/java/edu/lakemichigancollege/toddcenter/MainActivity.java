@@ -60,7 +60,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
-    protected void onPause() {
+    public void onPause() {
         // Returning from a permission dialog, another app, or the launcher
         // should go straight to the original screen, not repeat the intro.
         if (intro != null) intro.finish();
@@ -68,7 +68,7 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
-    protected void onDestroy() {
+    public void onDestroy() {
         if (intro != null) intro.finish();
         super.onDestroy();
     }
