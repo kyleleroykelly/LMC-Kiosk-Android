@@ -10,9 +10,9 @@ The app is the kiosk itself. This repository holds only the Android shell around
 
 You don't need Android Studio, Java or anything else on your computer. GitHub builds the app.
 
-1. Every push to `dev` builds a test APK from the kiosk's `kyle_dev` branch. Every push to `main` builds one from the kiosk's `main`.
-2. After a change in the **kiosk** repository, start a build here by hand: **Actions > Android test APK > Run workflow**. Pick `dev`, and optionally a kiosk branch (blank means `kyle_dev`).
-3. The APK appears on this repository's **Releases** page as `dev-build` (or `main-build`), with the same link each time. On the phone or tablet, open that page, download `todd-center-dev.apk`, and allow the browser to install apps when asked. Each new build installs over the last.
+1. Every push to `dev` builds a test APK from the kiosk's `kyle_dev` branch. Every push to Android `main` builds from a pinned, tested app-compatible kiosk commit (currently `9ef31c5`). This keeps the Android release independent of the separate kiosk repository's `main`.
+2. After a change in the **kiosk** repository, start a build here by hand: **Actions > Android test APK > Run workflow**. Pick `dev` or `main`, and optionally a kiosk branch or commit. Leaving the input blank uses the branch's default from step 1. To promote a new kiosk revision to Android `main` permanently, update the pinned commit in the workflow after testing it.
+3. The APK appears on this repository's **Releases** page as `dev-build` (or `main-build`), with the same link each time. On the phone or tablet, open that page, download `todd-center-dev.apk` or `todd-center-main.apk`, and allow the browser to install apps when asked. Each new build installs over the last.
 4. The footer shows the kiosk version and the app build, for example `v2.20.0 · app 0.3.0-dev`.
 
 Each build first opens every main screen at phone and tablet sizes and checks the board is unchanged (`npm test`). Its screenshots are attached to the build run as `screenshots`.
