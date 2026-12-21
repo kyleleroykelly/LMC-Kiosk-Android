@@ -4,4 +4,5 @@
     <string name="title_activity_main">LMC Todd Center</string>
     <string name="package_name">edu.lakemichigancollege.toddcenter</string>
     <string name="custom_url_scheme">edu.lakemichigancollege.toddcenter</string>
+    <string name="launch_intro_subtitle">Campus directory &amp; wayfinding</string>
 </resources>

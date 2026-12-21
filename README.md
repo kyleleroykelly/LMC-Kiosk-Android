@@ -25,8 +25,19 @@ Each build first opens every main screen at phone and tablet sizes and checks th
 | `tools/assemble.mjs` | Copies the kiosk into `www/`, leaving out the board's start-screen videos and repository files |
 | `tools/smoke-test.mjs` | The screen check |
 | `capacitor.config.json` | App name and app ID (`edu.lakemichigancollege.toddcenter`). The ID is a placeholder until the first Play Store upload, after which it can never change |
-| `android/` | The Android project (Capacitor). Icons and splash screens come from the kiosk's `icons/icon-512.png` |
+| `android/` | The Android project (Capacitor). The launcher icon comes from the kiosk's `icons/icon-512.png`; the native launch introduction uses the kiosk's official LMC horizontal logo |
 | `android/keystores/debug.p12` | A test-only signing key (password `android`), committed so every build installs over the last. Never use it for the Play Store |
+
+## Android launch introduction
+
+On a fresh launch, Android's standard app-icon splash hands off to a 1.35-second,
+silent animation: the approved horizontal LMC logo appears on white, and an
+LMC-red route draws to a destination pin. It uses the existing, unmodified
+`media/lmc-logo.png` from the kiosk and Open Sans Semibold (license in
+`android/app/src/main/assets/licenses/`). The WebView loads concurrently;
+a tap skips the intro, and it is omitted for disabled system animations or
+touch-exploration accessibility. It does not replay on warm resume, and the
+website and physical Clevertouch board are unchanged.
 
 ## Working on it locally (optional)
 
