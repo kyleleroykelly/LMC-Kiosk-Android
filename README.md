@@ -4,6 +4,8 @@ The Android app for the Todd Center kiosk at Lake Michigan College: the kiosk's 
 
 The app is the kiosk itself. This repository holds only the Android shell around it and the build. The screens, and the app's changes to them, live in the kiosk repository ([kyleleroykelly/todd-center-kiosk](https://github.com/kyleleroykelly/todd-center-kiosk), its `app/` folder). The app layer turns itself on only inside the app, so the board and web browsers never see it.
 
+**Forking, or building from another copy of the kiosk (such as jmbenak-lmc's)?** Read [docs/notes-for-upstream-and-forks.md](docs/notes-for-upstream-and-forks.md) first.
+
 ## Getting a test build on a phone
 
 You don't need Android Studio, Java or anything else on your computer. GitHub builds the app.
