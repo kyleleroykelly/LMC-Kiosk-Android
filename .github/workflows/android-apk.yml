@@ -1,0 +1,104 @@
+# Builds a test APK of the Todd Center app and posts it on this repository's Releases page.
+#   push to dev   -> release "dev-build"   (built from the kiosk's kyle_dev branch)
+#   push to main  -> release "main-build"  (built from the kiosk's main branch)
+#   manual run    -> Actions > "Android test APK" > Run workflow; pick the kiosk branch to build from.
+#                    Use this after a kiosk change, since kiosk pushes don't start a build here.
+# Each build replaces the APK in its release, so the download link never changes.
+name: Android test APK
+
+on:
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+    inputs:
+      kiosk_ref:
+        description: "Kiosk branch to build from (blank: kyle_dev for dev, main for main)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VERSION_NAME: 0.${{ github.run_number }}.0-${{ github.ref_name }}
+      KIOSK_REF: ${{ inputs.kiosk_ref || (github.ref_name == 'main' && 'main' || 'kyle_dev') }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check out the kiosk
+        uses: actions/checkout@v7
+        with:
+          repository: kyleleroykelly/todd-center-kiosk
+          ref: ${{ env.KIOSK_REF }}
+          path: kiosk
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Put the kiosk into the app
+        run: npm run assemble
+        env:
+          KIOSK_DIR: kiosk
+          APP_VERSION: ${{ env.VERSION_NAME }}
+
+      # Don't ship a broken build: every main screen must open at phone and tablet sizes,
+      # and the kiosk board must look as before.
+      - name: Check the screens
+        run: |
+          npx playwright install --with-deps chromium
+          npm test
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: shots/
+          if-no-files-found: ignore
+
+      - run: npx cap sync android
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Build the APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon \
+            -PversionCode=${{ github.run_number }} \
+            -PversionName=${{ env.VERSION_NAME }}
+
+      - name: Publish to the Releases page
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}-build
+        run: |
+          APK="todd-center-${{ github.ref_name }}.apk"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$APK"
+          KIOSK_SHA=$(git -C kiosk rev-parse --short HEAD)
+          NOTES=$(printf 'Test build %s from `%s` (%s), with the kiosk from `%s` (%s).\n\nLatest change: %s\nKiosk: %s\n\nInstall: open this page on an Android phone or tablet, download %s, and allow your browser to install apps if asked. It installs over the previous test build.' \
+            "$VERSION_NAME" "${{ github.ref_name }}" "${GITHUB_SHA::7}" "$KIOSK_REF" "$KIOSK_SHA" \
+            "$(git log -1 --pretty=%s)" "$(git -C kiosk log -1 --pretty=%s)" "$APK")
+          git tag -f "$TAG" && git push -f origin "$TAG"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "Test build: ${{ github.ref_name }} ($VERSION_NAME)" --notes "$NOTES" --prerelease
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" --title "Test build: ${{ github.ref_name }} ($VERSION_NAME)" --notes "$NOTES" --prerelease
+          fi

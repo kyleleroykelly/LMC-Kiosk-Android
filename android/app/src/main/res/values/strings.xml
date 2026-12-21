@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">LMC Todd Center</string>
+    <string name="title_activity_main">LMC Todd Center</string>
+    <string name="package_name">edu.lakemichigancollege.toddcenter</string>
+    <string name="custom_url_scheme">edu.lakemichigancollege.toddcenter</string>
+</resources>
