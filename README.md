@@ -12,7 +12,7 @@ You don't need Android Studio, Java or anything else on your computer. GitHub bu
 
 1. Every push to `dev` builds a test APK from the kiosk's `kyle_dev` branch. Every push to Android `main` builds from a pinned, tested app-compatible kiosk commit (currently `9ef31c5`). This keeps the Android release independent of the separate kiosk repository's `main`.
 2. After a change in the **kiosk** repository, start a build here by hand: **Actions > Android test APK > Run workflow**. Pick `dev` or `main`, and optionally a kiosk branch or commit. Leaving the input blank uses the branch's default from step 1. To promote a new kiosk revision to Android `main` permanently, update the pinned commit in the workflow after testing it.
-3. The APK appears on this repository's **Releases** page as `dev-build` (or `main-build`), with the same link each time. On the phone or tablet, open that page, download `todd-center-dev.apk` or `todd-center-main.apk`, and allow the browser to install apps when asked. Each new build installs over the last.
+3. The APK appears on this repository's **Releases** page as `dev-build` (or `main-build`), with the same link each time. On the phone or tablet, open that page, download `lmc-directions-dev.apk` or `lmc-directions-main.apk`, and allow the browser to install apps when asked. Each new build installs over the last.
 4. The footer shows the kiosk version and the app build, for example `v2.20.0 · app 0.3.0-dev`.
 
 Each build first opens every main screen at phone and tablet sizes and checks the board is unchanged (`npm test`). Its screenshots are attached to the build run as `screenshots`.
@@ -41,14 +41,22 @@ See [app-web/README.md](app-web/README.md) for the shared-code contract.
 
 ## Android launch introduction
 
-On a fresh launch, Android's standard app-icon splash hands off to a two-second,
-silent One LMC animation: the blue swirls complete one revolution around the
-stationary red-and-white wave mark, then the original stacked One LMC wordmark
-fades in. The settled frame is the exact supplied campaign artwork
-(`android/app/src/main/res/drawable-nodpi/one_lmc_launch.webp`). The WebView loads
-concurrently; a tap skips the intro, and it is omitted for disabled system
-animations or touch-exploration accessibility. It does not replay on warm resume,
-and the website and physical Clevertouch board are unchanged.
+On a fresh launch, Android's standard app-icon splash hands off to a silent One
+LMC animation of about two and a half seconds: the blue swirls complete one
+revolution around the stationary red-and-white wave mark, then the original
+stacked One LMC wordmark fades in. The held frame is the exact supplied campaign
+artwork (`android/app/src/main/res/drawable-nodpi/one_lmc_launch.webp`).
+
+The emblem then glides to the left of the app's title bar, shrinking as it goes,
+while the wordmark and the white background dissolve into the app. It lands
+exactly on the title bar's own emblem (`app-web/one-lmc-emblem.webp`, the same
+crop of the artwork), which stays there as the app's branding. The intro asks the
+page where that emblem is (`appEmblemTarget()` in `app-web/app.js`); if the page
+isn't ready in time, the intro fades out instead, as before.
+
+The WebView loads concurrently; a tap skips the intro, and it is omitted for
+disabled system animations or touch-exploration accessibility. It does not replay
+on warm resume, and the website and physical Clevertouch board are unchanged.
 
 ## Working on it locally (optional)
 

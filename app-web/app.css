@@ -12,7 +12,11 @@
 /* ---------- Every screen size ---------- */
 html.in-app{background:var(--plate)}              /* the status and navigation bars sit on dark */
 .in-app #scope,.in-app #sscope,.in-app .attract,.in-app #welcome,.in-app #help-text,.in-app .caret,.in-app #q,.in-app #kbd,.in-app #prog-kbd{display:none !important}
-.in-app header{padding:.6rem 1.2rem .5rem;border-bottom-width:5px;align-items:center}
+.in-app header{padding:.6rem 1.2rem .5rem;border-bottom-width:5px;align-items:center;justify-content:flex-start;gap:clamp(.6rem,1.4vw,1rem)}
+.in-app .clock{margin-left:auto}
+/* The One LMC emblem, where the launch intro lands it (exact crop of the launch artwork) */
+.in-app .app-emblem{flex:none;display:block;width:auto;height:clamp(2.9rem,5.4vw,4.2rem);aspect-ratio:242/243}
+.in-app.emblem-flying .app-emblem{visibility:hidden}
 .in-app .bldg h1{font-size:clamp(1.5rem,3vw,2.4rem)}
 .in-app .bldg p{font-size:clamp(.85rem,1.4vw,1.05rem);margin-top:.2rem}
 .in-app .clock .t{font-size:clamp(1.2rem,2vw,1.8rem)}
@@ -69,7 +73,8 @@ html.in-app{background:var(--plate)}              /* the status and navigation b
 
 /* ---------- Phones held upright ---------- */
 @media (orientation:portrait) and (max-width:699px){
-  .in-app header{flex-direction:row;align-items:center;gap:1rem}
+  .in-app header{flex-direction:row;align-items:center;gap:.6rem;padding-left:.8rem;padding-right:.8rem}
+  .in-app .app-emblem{height:2.75rem}
   .in-app .bldg h1{font-size:1.6rem}
   .in-app .bldg p{font-size:.85rem}
   .in-app .clock{display:none}
@@ -150,6 +155,7 @@ html.in-app{background:var(--plate)}              /* the status and navigation b
 /* ---------- Sideways and short (phones turned on their side) ---------- */
 @media (orientation:landscape) and (max-height:520px){
   .in-app header{padding:.35rem 1rem .3rem;border-bottom-width:4px}
+  .in-app .app-emblem{height:2.1rem}
   .in-app .bldg h1{font-size:1.3rem}
   .in-app .bldg p{display:none}
   .in-app .clock .t{font-size:1.1rem}
@@ -195,7 +201,7 @@ html.in-app{background:var(--plate)}              /* the status and navigation b
 .in-app .app-choice{min-height:64px;width:100%}
 .in-app .app-choice-arrow{font-size:1.8rem;font-weight:800;color:var(--muted);margin-left:auto}
 @media (orientation:portrait) and (max-width:699px){
-  .in-app .bldg h1{font-size:1.38rem}
+  .in-app .bldg h1{font-size:clamp(1.05rem,5.1vw,1.38rem)}
   .in-app .homemain .quick .qb{font-size:1rem;padding:.75rem}
 }
 

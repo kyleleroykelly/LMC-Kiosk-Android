@@ -15,7 +15,7 @@ if (!fs.existsSync(path.join(www, "index.html"))) { console.error("Run npm run a
 if (takeShots) fs.mkdirSync(shots, {recursive: true});
 
 const TYPES = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
-  ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"};
+  ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".webp": "image/webp", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json"};
 const server = http.createServer((req, res) => {
   const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
   const f = path.join(www, p === "/" ? "index.html" : p);
@@ -80,6 +80,23 @@ for (const size of SIZES){
   check(!(await page.isVisible("#attract")), tag("start screen showing"));
   check(!(await page.isVisible("#welcome")), tag("Welcome screen button showing"));
   check(await page.locator("header h1").textContent() === "LMC - Directions and Information", tag("not campus-neutral header"));
+  // The One LMC emblem sits at the left of the title bar, where the launch intro lands it.
+  await page.waitForFunction(() => document.querySelector("header .app-emblem")?.complete, null, {timeout: 5000})
+    .catch(() => failures.push(tag("emblem image didn't load")));
+  const emb = await page.evaluate(() => {
+    const e = document.querySelector("header .app-emblem"), h = document.querySelector("header h1");
+    if (!e) return null;
+    const r = e.getBoundingClientRect(), t = h.getBoundingClientRect();
+    const target = appEmblemTarget(), hidden = getComputedStyle(e).visibility === "hidden";
+    appEmblemLanded();
+    return {r, t, target, hidden, shown: getComputedStyle(e).visibility === "visible", natural: e.naturalWidth};
+  });
+  check(emb && emb.natural > 0, tag("no One LMC emblem in the title bar"));
+  if (emb){
+    check(emb.r.right <= emb.t.left && emb.r.left < 40 && emb.r.width >= 28 && Math.abs(emb.r.width - emb.r.height) < 2, tag("emblem not square at the left of the title"));
+    check(emb.target && Math.abs(emb.target.x - emb.r.left) < 1 && Math.abs(emb.target.w - emb.r.width) < 1 && emb.target.vw > 0, tag("appEmblemTarget() doesn't report where the emblem is"));
+    check(emb.hidden && emb.shown, tag("emblem doesn't hide while flying and show on landing"));
+  }
   check(await page.locator("#v-home .quick button").count() === 1 && (await page.locator("#v-home .quick").textContent()).includes("Campus & building maps"), tag("Todd Center shortcuts still showing"));
   check(await page.evaluate(() => score({name:"Test Name", bkey:"todd", campus:BH}, "name") === score({name:"Test Name", bkey:"southhaven", campus:"South Haven Campus"}, "name")), tag("Todd Center search preference persists"));
   await shot(page, size.name + "-1-home");
@@ -201,6 +218,7 @@ for (const size of SIZES){
   await page.click("#a-start", {force: true});   // it pulses, so it is never "stable"
   await page.waitForTimeout(700);                // the board ignores touches just after the start screen closes
   check((await page.locator("header h1").textContent()) === "Todd Center", "[board] header changed");
+  check(!(await page.$(".app-emblem")), "[board] One LMC emblem on the board");
   check(await page.locator("#v-home .quick button").count() === 3, "[board] quick buttons changed");
   await page.click('[data-go="people"]');
   await page.waitForSelector("#list .row");

@@ -1,4 +1,4 @@
-# Builds a test APK of the Todd Center app and posts it on this repository's Releases page.
+# Builds a test APK of the LMC Directions app and posts it on this repository's Releases page.
 #   push to dev   -> release "dev-build"   (built from the kiosk's kyle_dev branch)
 #   push to main  -> release "main-build"  (built from a tested app-compatible kiosk commit)
 #   manual run    -> Actions > "Android test APK" > Run workflow; pick a kiosk branch or commit.
@@ -91,7 +91,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}-build
         run: |
-          APK="todd-center-${{ github.ref_name }}.apk"
+          APK="lmc-directions-${{ github.ref_name }}.apk"
           cp android/app/build/outputs/apk/debug/app-debug.apk "$APK"
           KIOSK_SHA=$(git -C kiosk rev-parse --short HEAD)
           NOTES=$(printf 'Test build %s from `%s` (%s), with the kiosk from `%s` (%s).\n\nLatest change: %s\nKiosk: %s\n\nInstall: open this page on an Android phone or tablet, download %s, and allow your browser to install apps if asked. It installs over the previous test build.' \
@@ -101,6 +101,8 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" --title "Test build: ${{ github.ref_name }} ($VERSION_NAME)" --notes "$NOTES" --prerelease
             gh release upload "$TAG" "$APK" --clobber
+            # Builds before the app was renamed were posted as todd-center-*.apk.
+            gh release delete-asset "$TAG" "todd-center-${{ github.ref_name }}.apk" -y 2>/dev/null || true
           else
             gh release create "$TAG" "$APK" --title "Test build: ${{ github.ref_name }} ($VERSION_NAME)" --notes "$NOTES" --prerelease
           fi

@@ -9,6 +9,7 @@ The files in this folder change the kiosk for the app. They load **only inside t
 | `app-data.js` | Entrance positions for the Directions buttons, the live data addresses, the campus map's position on the globe | Yes, to correct an entrance or add a building |
 | `app.css` | Phone (upright), tablet (upright) and sideways layouts | For layout changes |
 | `app.js` | No start screen or idle reset; the "Getting there" card; your location on the campus map; the phone's own keyboard for search; tappable phone numbers, emails and links; the Android Back button | For app features |
+| `one-lmc-emblem.webp` | The One LMC emblem at the left of the title bar, where the launch intro lands. An exact crop of the launch artwork (pixels 20,24 to 262,267 of `one_lmc_launch.webp`, `EMBLEM_BOX` in `LaunchIntroView.java`); keep the two in step | Only with the launch artwork |
 | `app-early.js` | Reads the directory and events from the live site while the app runs, falling back to the copy built into the app. For events it reads the all-campus lists (`events-all.json`, `upcoming-all.json`) | Rarely |
 
 Two more files are added by the app's build, not kept here: `app/capacitor.js` (the Android shell's page library) and `app/build-info.js` (the app's version, shown in the footer as "app 0.N.0-dev").

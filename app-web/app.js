@@ -73,6 +73,26 @@ document.title = t("header.building");
 // Only the location-neutral map chooser remains in the home quick row.
 document.querySelectorAll("#v-home .quick [data-place]").forEach(b => b.remove());
 
+/* ---------- One LMC emblem in the title bar ----------
+   The native launch intro (LaunchIntroView.java) flies the emblem from the
+   middle of the screen to this spot. While it flies, the native side asks
+   appEmblemTarget() where to land, which hides this copy; appEmblemLanded()
+   shows it again the moment the flying one arrives, so there is only ever one.
+   With no intro (warm start, animations off, screen reader) it simply shows. */
+const emblem = document.createElement("img");
+emblem.className = "app-emblem";
+emblem.src = "app/one-lmc-emblem.webp";
+emblem.alt = "";                                   // decorative: the title says who we are
+const bldg = document.querySelector("header .bldg");
+if (bldg) bldg.parentNode.insertBefore(emblem, bldg);
+window.appEmblemTarget = () => {
+  const r = emblem.getBoundingClientRect();
+  if (!emblem.isConnected || r.width < 4 || r.height < 4) return null;
+  document.documentElement.classList.add("emblem-flying");
+  return {x: r.left, y: r.top, w: r.width, h: r.height, vw: window.innerWidth};
+};
+window.appEmblemLanded = () => document.documentElement.classList.remove("emblem-flying");
+
 /* On the Todd Center plans the star is where the kiosk's directions start: the lobby. */
 YOU_ARE_HERE.label = "Main lobby";
 /* BUILDING_DIRECTIONS describe the walk from the Todd Center; the app gives directions from where you are instead. */

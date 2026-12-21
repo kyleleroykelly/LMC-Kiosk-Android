@@ -40,7 +40,7 @@ copy(kiosk);
 // conditional loading paths in index.html; the board never requests these files.
 const app = path.join(www, "app");
 fs.mkdirSync(app, {recursive: true});
-for (const name of ["app.css", "app.js", "app-data.js", "app-early.js"]){
+for (const name of ["app.css", "app.js", "app-data.js", "app-early.js", "one-lmc-emblem.webp"]){
   fs.copyFileSync(path.join(root, "app-web", name), path.join(app, name));
 }
 
