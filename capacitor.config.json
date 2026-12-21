@@ -1,6 +1,6 @@
 {
   "appId": "edu.lakemichigancollege.toddcenter",
-  "appName": "LMC Todd Center",
+  "appName": "LMC Directions",
   "webDir": "www",
   "android": {
     "backgroundColor": "#22303E"
