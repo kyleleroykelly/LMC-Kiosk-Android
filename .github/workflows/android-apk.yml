@@ -1,7 +1,7 @@
 # Builds a test APK of the Todd Center app and posts it on this repository's Releases page.
 #   push to dev   -> release "dev-build"   (built from the kiosk's kyle_dev branch)
-#   push to main  -> release "main-build"  (built from the kiosk's main branch)
-#   manual run    -> Actions > "Android test APK" > Run workflow; pick the kiosk branch to build from.
+#   push to main  -> release "main-build"  (built from a tested app-compatible kiosk commit)
+#   manual run    -> Actions > "Android test APK" > Run workflow; pick a kiosk branch or commit.
 #                    Use this after a kiosk change, since kiosk pushes don't start a build here.
 # Each build replaces the APK in its release, so the download link never changes.
 name: Android test APK
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       kiosk_ref:
-        description: "Kiosk branch to build from (blank: kyle_dev for dev, main for main)"
+        description: "Kiosk branch or commit (blank: kyle_dev for dev, pinned release revision for main)"
         required: false
         default: ""
 
@@ -29,7 +29,9 @@ jobs:
     timeout-minutes: 30
     env:
       VERSION_NAME: 0.${{ github.run_number }}.0-${{ github.ref_name }}
-      KIOSK_REF: ${{ inputs.kiosk_ref || (github.ref_name == 'main' && 'main' || 'kyle_dev') }}
+      # Keep Android main reproducible and independent of the older kiosk main.
+      # Advance this SHA only after testing the desired kiosk revision.
+      KIOSK_REF: ${{ inputs.kiosk_ref || (github.ref_name == 'main' && '9ef31c5591232f9d41eb9559734d5e11b12c3389' || 'kyle_dev') }}
     steps:
       - uses: actions/checkout@v7
 

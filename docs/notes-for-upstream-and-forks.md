@@ -9,7 +9,7 @@ This repository builds the Android app for the LMC kiosk. The app is the kiosk w
 
 ## Building from another copy of the kiosk (for example jmbenak-lmc)
 
-1. In `.github/workflows/android-apk.yml`, change `repository: kyleleroykelly/todd-center-kiosk` to the other copy. The branch defaults (`kyle_dev` for `dev`, `main` for `main`) are in the `KIOSK_REF` line. A manual run can name any branch.
+1. In `.github/workflows/android-apk.yml`, change `repository: kyleleroykelly/todd-center-kiosk` to the other copy. The default kiosk refs (`kyle_dev` for Android `dev`, a pinned app-compatible kiosk commit for Android `main`) are in the `KIOSK_REF` line. Replace the pin with a tested commit from your chosen kiosk repository. A manual run can name any compatible branch or commit.
 2. That copy must include the app layer (kiosk v2.20.0 or later: `app/` and the `window.IN_APP` lines in `index.html`). Without it, the build stops with a message saying so.
 3. For all-campus events, that copy's calendar Actions must also write `events-all.json` and `upcoming-all.json` (kiosk v2.21.0). Without them, the app falls back to Todd Center events.
 4. The live data addresses the app reads are in the kiosk's `app/app-data.js` (`APP_DATA_SITES`), not here.
