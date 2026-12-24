@@ -3,7 +3,8 @@
   "appName": "LMC Directions",
   "webDir": "www",
   "android": {
-    "backgroundColor": "#22303E"
+    "backgroundColor": "#22303E",
+    "zoomEnabled": true
   },
   "plugins": {
     "SystemBars": {

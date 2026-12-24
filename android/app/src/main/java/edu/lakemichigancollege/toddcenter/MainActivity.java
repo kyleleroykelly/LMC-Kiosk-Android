@@ -30,6 +30,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         SplashScreen splash = SplashScreen.installSplashScreen(this);
+        registerPlugin(LmcActionsPlugin.class);   // must come before the bridge starts
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 

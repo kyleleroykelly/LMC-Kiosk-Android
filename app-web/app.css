@@ -63,7 +63,7 @@ html.in-app{background:var(--plate)}              /* the status and navigation b
   .in-app .homemain{overflow:visible}
   .in-app .events-panel{max-height:none}
   .in-app .ev-list{overflow:visible}
-  .in-app .detail{grid-template-columns:1fr !important;height:auto}
+  .in-app .detail{grid-template-columns:minmax(0,1fr) !important;height:auto}
   .in-app .dleft{overflow:visible}
   .in-app .mapcard:not(.full) .mapstage{height:min(62vh,90vw);flex:none}
   .in-app .calwrap{grid-template-columns:1fr}
@@ -212,4 +212,102 @@ html.in-app{background:var(--plate)}              /* the status and navigation b
   .in-app .app-map-view .dleft>.mapcard:not(.full){height:auto}
   .in-app .app-map-view .plate{padding:.8rem 1rem}
   .in-app .app-map-view .plate .bigroom{font-size:clamp(1.6rem,4vw,2.5rem)!important}
+}
+
+/* ---------- Home: one search, and saved and recent places ---------- */
+.in-app .search-launch{min-height:56px;margin-bottom:.8rem;gap:.7rem;padding:.7rem 1rem;font-size:clamp(1.05rem,1.8vw,1.35rem);border-color:var(--muted)}
+.in-app #app-places{margin-top:.9rem;min-width:0}
+.app-places-head{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.app-places-head h2{margin:0;font-size:1.15rem;font-weight:900}
+.app-link{border:0;background:none;color:#1F5FB8;font-weight:800;font-size:1rem;min-height:48px;padding:0 .4rem;text-decoration:underline;text-underline-offset:.15em}
+.app-strip{display:flex;gap:.5rem;overflow-x:auto;padding:4px 4px 6px;margin:0 -4px;scrollbar-width:none}
+.app-place{flex:none;display:flex;align-items:center;gap:.4rem;max-width:16rem;min-height:48px;border:2px solid var(--line);border-radius:999px;background:var(--panel);padding:.4rem 1.1rem;font-size:1rem;font-weight:700}
+.app-place>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app-star{display:flex;color:var(--red)}
+.app-star svg{width:1.1em;height:1.1em;fill:currentColor}
+.app-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- A page: name, buttons, then where it is ---------- */
+.app-head{margin-bottom:1rem}
+.in-app .app-head h2{margin:0;font-weight:900;font-size:clamp(1.7rem,3vw,2.6rem);line-height:1.1;overflow-wrap:break-word}
+.app-head .title{color:var(--muted);font-size:clamp(1.05rem,1.5vw,1.3rem);margin-top:.35rem;line-height:1.35}
+.app-head .title:empty{display:none}
+.app-details{margin:.8rem 0 0;font-size:1.05rem;line-height:1.45;white-space:pre-line}
+.app-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:.8rem}
+.app-act{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:.5rem 1.1rem;border:2px solid var(--ink);border-radius:999px;background:var(--panel);color:var(--ink);font-size:1.05rem;font-weight:800;text-decoration:none}
+.app-act svg{flex:none;width:1.25em;height:1.25em}
+.app-act[aria-pressed="true"] svg{fill:var(--red);stroke:var(--red)}
+/* The name leads now, so a building or "no room listed" plate doesn't need to be as loud. */
+.in-app .detail:not(.app-map-view) .plate .bigroom[style]{font-size:clamp(1.6rem,3vw,2.6rem)!important;line-height:1.1!important}
+
+/* ---------- Calendar: choose a place ---------- */
+.in-app #app-cal-filter{flex-wrap:nowrap;overflow-x:auto;gap:.5rem;margin:0 -4px .8rem;padding:4px;scrollbar-width:none}
+.in-app #app-cal-filter .chip{flex:none;min-height:48px}
+
+/* ---------- Easier to read, tap and hear ---------- */
+.in-app .searchbox>div{display:none}                         /* the kiosk's typed text; the app has a real text box */
+.in-app [tabindex="-1"]:focus{outline:none}                  /* headings take focus only for screen readers */
+.in-app a:focus-visible,.in-app input:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.in-app .room small{font-size:.85rem;line-height:1.2;white-space:normal}
+.in-app .ev-map{font-size:.9em;padding:.1em .7em}
+.in-app .nb,.in-app .searchbtn,.in-app .ft,.in-app .mapz,.in-app .mapx,.in-app .calnav button,.in-app .ev-more,.in-app .appdir-go,.in-app .appdir-loc{min-height:48px}
+.in-app .appdir-loc{padding:.5rem 1.1rem}
+.in-app #appq{min-height:44px}
+.in-app .row{overflow-wrap:break-word}
+.in-app .row>div:first-child{min-width:0}
+@media (orientation:portrait) and (max-width:699px){
+  .in-app .maplegend{font-size:.9rem}
+  .in-app .calweek{font-size:.85rem}
+  .in-app .cday{padding:.3rem;min-height:48px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .in-app .homemain{padding-bottom:.3rem}
+  .in-app .search-launch{min-height:48px;margin-bottom:.6rem;padding:.4rem 1rem}
+  .in-app .maplegend{font-size:.85rem}
+  .in-app .homemain .tile span,.in-app .ev-promo b,.in-app .ev-promo .url{font-size:.85rem}
+}
+/* Large text (Android's font size setting): the page stays as wide as the screen, and things
+   that no longer fit side by side stack instead. */
+.in-app .app{grid-template-columns:minmax(0,1fr)}
+.in-app .nb{min-width:0;}
+.in-app .nb svg{flex:none}
+.in-app .floortabs>*{min-width:0}
+.in-app .bldg p{overflow-wrap:break-word}
+.in-app .row{display:flex;flex-wrap:wrap}
+.in-app .row>div:first-child{flex:1 1 8.5rem}
+.in-app .row .room{margin-left:auto;max-width:100%}
+.in-app .search-wrap{grid-template-columns:minmax(0,1fr)}
+.in-app .searchbox{flex-wrap:wrap;min-width:0}
+.in-app #appq{flex:1 1 9rem}
+.in-app .calnav{flex-wrap:wrap}
+.in-app .calcard,.in-app .calwrap>.events-panel{min-width:0}
+.in-app .cday .cnt::after{content:attr(data-n)}
+@media (orientation:landscape){
+  .in-app .cday{flex-direction:row}
+  .in-app .cday .cnt{align-self:flex-start}
+}
+.in-app .info dl{display:flex;flex-wrap:wrap;gap:.1rem 1rem}
+.in-app .info dt{flex:0 0 min(6.5rem,100%);overflow-wrap:anywhere}
+.in-app .info dd{flex:1 1 calc(100% - 7.5rem - 1px);min-width:min(9rem,100%);margin-bottom:.5rem}
+@media (orientation:portrait){
+  .in-app .calwrap{grid-template-columns:minmax(0,1fr)}
+}
+@media (orientation:portrait) and (max-width:699px){
+  .in-app .homemain .tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr))}
+  .in-app .ev{grid-template-columns:min(5.6rem,36%) minmax(0,1fr)}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .in-app #v-cal{display:block}
+  .in-app .calgrid{grid-auto-rows:minmax(3rem,auto)}
+}
+@media (prefers-reduced-motion:reduce){
+  .pin.me .ring{animation:none}
+  .in-app .mapzoom{transition:none}
+}
+@media (orientation:portrait) and (max-width:699px){
+  .in-app .nb{padding-left:.6rem;padding-right:.6rem}
+}
+@media (orientation:portrait) and (max-width:699px){
+  .in-app .appdir-go{max-width:100%;padding-left:min(1.6rem,8vw);padding-right:min(1.6rem,8vw)}
+  .in-app .plate .bigroom:not(.txt){font-size:min(3.2rem,18vw)}
 }
